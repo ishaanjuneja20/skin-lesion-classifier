@@ -1,5 +1,3 @@
-// Class order MUST match the sorted `dx` codes used when training
-// (label_encoder = {c:i for i,c in enumerate(sorted(df['dx'].unique()))})
 const CLASSES = [
   "Actinic keratoses",
   "Basal cell carcinoma",
@@ -48,7 +46,6 @@ async function loadModel() {
 }
 loadModel();
 
-// ---- Upload interactions ----
 loupe.addEventListener("click", () => fileInput.click());
 loupe.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
@@ -104,7 +101,6 @@ function handleFile(file) {
   img.src = url;
 }
 
-// ---- Preprocessing + inference ----
 async function runInference(imgEl) {
   const canvas = document.createElement("canvas");
   canvas.width = IMG_SIZE;
@@ -113,7 +109,6 @@ async function runInference(imgEl) {
   ctx.drawImage(imgEl, 0, 0, IMG_SIZE, IMG_SIZE);
   const { data } = ctx.getImageData(0, 0, IMG_SIZE, IMG_SIZE);
 
-  // HWC uint8 RGBA -> CHW float32, normalized like torchvision's ToTensor + Normalize
   const chw = new Float32Array(3 * IMG_SIZE * IMG_SIZE);
   const plane = IMG_SIZE * IMG_SIZE;
   for (let i = 0; i < plane; i++) {
