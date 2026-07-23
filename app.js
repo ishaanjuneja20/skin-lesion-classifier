@@ -17,7 +17,10 @@ const uploadBox = document.getElementById("uploadBox");
 const fileInput = document.getElementById("fileInput");
 const preview = document.getElementById("preview");
 const uploadPlaceholder = document.getElementById("uploadPlaceholder");
-const statusEl = document.getElementById("statusEl");
+const scanEl = document.getElementById("scan");
+const badgeDot = document.getElementById("badgeDot");
+const badgeText = document.getElementById("badgeText");
+const filenameEl = document.getElementById("filenameEl");
 const resultsEl = document.getElementById("results");
 const resultListEl = document.getElementById("resultList");
 const resetBtn = document.getElementById("resetBtn");
@@ -25,21 +28,23 @@ const resetBtn = document.getElementById("resetBtn");
 let session = null;
 let modelReady = false;
 
-function setStatus(text) {
-  statusEl.textContent = text;
+function setBadge(text, state) {
+  // state: 'busy' | 'ready' | 'error'
+  badgeText.textContent = text;
+  badgeDot.className = "dot" + (state ? " " + state : "");
 }
 
 async function loadModel() {
   try {
-    setStatus("Loading model\u2026 (first load only, a few seconds)");
+    setBadge("Loading model\u2026", "busy");
     session = await ort.InferenceSession.create(MODEL_URL, {
       executionProviders: ["wasm"],
     });
     modelReady = true;
-    setStatus("Ready. Click or drop an image above.");
+    setBadge("Ready", "ready");
   } catch (err) {
     console.error(err);
-    setStatus("Could not load model.onnx \u2014 check the console and the model/ folder.");
+    setBadge("Model failed to load", "error");
   }
 }
 loadModel();
@@ -70,12 +75,13 @@ resetBtn.addEventListener("click", () => {
   preview.style.display = "none";
   uploadPlaceholder.style.display = "flex";
   fileInput.value = "";
-  setStatus("Ready. Click or drop an image above.");
+  filenameEl.textContent = "";
+  setBadge("Ready", "ready");
 });
 
 function handleFile(file) {
   if (!modelReady) {
-    setStatus("Model still loading, try again in a moment\u2026");
+    setBadge("Model still loading\u2026", "busy");
     return;
   }
   const url = URL.createObjectURL(file);
@@ -84,16 +90,19 @@ function handleFile(file) {
     preview.src = url;
     preview.style.display = "block";
     uploadPlaceholder.style.display = "none";
+    filenameEl.textContent = file.name;
     resultsEl.hidden = true;
-    setStatus("Analyzing\u2026");
+    scanEl.classList.add("active");
+    setBadge("Analyzing\u2026", "busy");
     try {
       const scores = await runInference(img);
       renderResults(scores);
-      setStatus("Done. Educational demo only \u2014 not a diagnosis.");
+      setBadge("Ready", "ready");
     } catch (err) {
       console.error(err);
-      setStatus("Something went wrong running the model \u2014 check the console.");
+      setBadge("Error \u2014 check console", "error");
     }
+    scanEl.classList.remove("active");
   };
   img.src = url;
 }
