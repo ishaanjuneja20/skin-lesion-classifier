@@ -3,88 +3,43 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lesion Reader — Skin Lesion Classifier (Student Project)</title>
+<title>Skin Lesion Classifier (Student Project)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header class="top">
-    <span class="eyebrow">Student project &middot; educational demo only</span>
-    <span class="top-right">EfficientNet&#8209;B0 &middot; runs entirely in your browser</span>
-  </header>
-
   <main>
-    <section class="hero">
-      <h1>Lesion Reader</h1>
-      <p class="sub">Upload a dermatoscopic-style skin lesion photo. A convolutional neural network trained on
-      the HAM10000 dataset gives its best guess &mdash; instantly, on your own device, with nothing uploaded
-      to a server.</p>
+    <h1>Skin Lesion Classifier</h1>
+    <p class="subtitle">Upload a skin lesion photo to see the model's prediction. Student project &mdash;
+    educational demo only, not a diagnostic tool.</p>
 
-      <div class="loupe" id="loupe" tabindex="0" role="button" aria-label="Upload a lesion image">
-        <div class="loupe-ring"></div>
-        <div class="loupe-glass" id="loupeGlass">
-          <img id="preview" alt="" />
-          <div class="loupe-empty" id="loupeEmpty">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-              <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
-              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
-            </svg>
-            <span>Drop image<br/>or click to upload</span>
-          </div>
-          <div class="scan-line" id="scanLine"></div>
-        </div>
-        <div class="loupe-handle"></div>
+    <div class="upload-box" id="uploadBox" tabindex="0" role="button" aria-label="Upload an image">
+      <img id="preview" alt="" />
+      <div class="upload-placeholder" id="uploadPlaceholder">
+        <span>Click or drop an image here</span>
       </div>
-      <input type="file" id="fileInput" accept="image/*" hidden />
+    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden />
 
-      <div class="status" id="status">Waiting for an image.</div>
+    <p class="status" id="statusEl">Loading model&hellip;</p>
 
-      <div class="readout" id="readout" hidden>
-        <div class="readout-head">
-          <span class="readout-label">Top prediction</span>
-          <span class="readout-top" id="topClass">&mdash;</span>
-        </div>
-        <div class="bars" id="bars"></div>
-        <button class="reset" id="resetBtn">Try another image</button>
-      </div>
-    </section>
+    <div class="results" id="results" hidden>
+      <h2>Prediction</h2>
+      <div id="resultList"></div>
+      <button class="btn" id="resetBtn">Try another image</button>
+    </div>
 
-    <section class="pipeline">
-      <div class="step">
-        <span class="step-tag">Capture</span>
-        <p>Your photo is resized to 224&times;224 and normalised the same way the training images were &mdash;
-        entirely on your device.</p>
-      </div>
-      <div class="step">
-        <span class="step-tag">Analyze</span>
-        <p>An EfficientNet&#8209;B0 model, exported to ONNX and run with onnxruntime-web, scores the image
-        against seven lesion categories from the HAM10000 dataset.</p>
-      </div>
-      <div class="step">
-        <span class="step-tag">Read</span>
-        <p>The three most likely categories are shown with their confidence &mdash; a starting point for
-        discussion, never a diagnosis.</p>
-      </div>
-    </section>
+    <hr>
 
-    <section class="about">
-      <h2>About this project</h2>
-      <p>This classifier was trained as a college project on the HAM10000 ("Human Against Machine with 10000
-      training images") dataset of dermatoscopic skin lesion photos, across seven diagnostic categories:
-      melanoma, melanocytic nevi, basal cell carcinoma, actinic keratoses, benign keratosis-like lesions,
-      dermatofibroma, and vascular lesions. Full training code, evaluation, and the written report are in the
-      repository this page is served from.</p>
-    </section>
+    <p class="disclaimer">
+      <strong>Not a diagnostic tool.</strong> This model has not been clinically validated.
+      If you're concerned about a skin lesion, please see a dermatologist.
+    </p>
+    <p class="footer-note">College project by Ishaan Juneja (202501100400164), B.Tech CSE-AIML, KIET University.</p>
   </main>
-
-  <footer>
-    <p><strong>Not a diagnostic tool.</strong> This model has not been clinically validated. If you have a
-    concern about a skin lesion, see a dermatologist or doctor &mdash; do not rely on this page.</p>
-    <p class="credit">Ishaan Juneja &middot; 202501100400164 &middot; B.Tech CSE-AIML &middot; KIET University</p>
-  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
   <script src="app.js"></script>
