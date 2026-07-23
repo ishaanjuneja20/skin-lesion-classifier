@@ -13,15 +13,13 @@ const STD  = [0.229, 0.224, 0.225];
 const IMG_SIZE = 224;
 const MODEL_URL = "model/model.onnx";
 
-const loupe = document.getElementById("loupe");
+const uploadBox = document.getElementById("uploadBox");
 const fileInput = document.getElementById("fileInput");
 const preview = document.getElementById("preview");
-const loupeEmpty = document.getElementById("loupeEmpty");
-const scanLine = document.getElementById("scanLine");
-const statusEl = document.getElementById("status");
-const readout = document.getElementById("readout");
-const topClassEl = document.getElementById("topClass");
-const barsEl = document.getElementById("bars");
+const uploadPlaceholder = document.getElementById("uploadPlaceholder");
+const statusEl = document.getElementById("statusEl");
+const resultsEl = document.getElementById("results");
+const resultListEl = document.getElementById("resultList");
 const resetBtn = document.getElementById("resetBtn");
 
 let session = null;
@@ -33,12 +31,12 @@ function setStatus(text) {
 
 async function loadModel() {
   try {
-    setStatus("Loading model \u2026 (first load only, a few seconds)");
+    setStatus("Loading model\u2026 (first load only, a few seconds)");
     session = await ort.InferenceSession.create(MODEL_URL, {
       executionProviders: ["wasm"],
     });
     modelReady = true;
-    setStatus("Ready. Drop an image or click the lens to upload.");
+    setStatus("Ready. Click or drop an image above.");
   } catch (err) {
     console.error(err);
     setStatus("Could not load model.onnx \u2014 check the console and the model/ folder.");
@@ -46,18 +44,19 @@ async function loadModel() {
 }
 loadModel();
 
-loupe.addEventListener("click", () => fileInput.click());
-loupe.addEventListener("keydown", (e) => {
+// ---- Upload interactions ----
+uploadBox.addEventListener("click", () => fileInput.click());
+uploadBox.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
 });
 
 ["dragenter", "dragover"].forEach((evt) =>
-  loupe.addEventListener(evt, (e) => { e.preventDefault(); loupe.classList.add("dragover"); })
+  uploadBox.addEventListener(evt, (e) => { e.preventDefault(); uploadBox.classList.add("dragover"); })
 );
 ["dragleave", "drop"].forEach((evt) =>
-  loupe.addEventListener(evt, (e) => { e.preventDefault(); loupe.classList.remove("dragover"); })
+  uploadBox.addEventListener(evt, (e) => { e.preventDefault(); uploadBox.classList.remove("dragover"); })
 );
-loupe.addEventListener("drop", (e) => {
+uploadBox.addEventListener("drop", (e) => {
   const file = e.dataTransfer.files[0];
   if (file) handleFile(file);
 });
@@ -67,16 +66,16 @@ fileInput.addEventListener("change", (e) => {
 });
 
 resetBtn.addEventListener("click", () => {
-  readout.hidden = true;
+  resultsEl.hidden = true;
   preview.style.display = "none";
-  loupeEmpty.style.display = "flex";
+  uploadPlaceholder.style.display = "flex";
   fileInput.value = "";
-  setStatus("Waiting for an image.");
+  setStatus("Ready. Click or drop an image above.");
 });
 
 function handleFile(file) {
   if (!modelReady) {
-    setStatus("Model still loading, try again in a moment \u2026");
+    setStatus("Model still loading, try again in a moment\u2026");
     return;
   }
   const url = URL.createObjectURL(file);
@@ -84,23 +83,22 @@ function handleFile(file) {
   img.onload = async () => {
     preview.src = url;
     preview.style.display = "block";
-    loupeEmpty.style.display = "none";
-    readout.hidden = true;
-    scanLine.classList.add("active");
-    setStatus("Analyzing \u2026");
+    uploadPlaceholder.style.display = "none";
+    resultsEl.hidden = true;
+    setStatus("Analyzing\u2026");
     try {
       const scores = await runInference(img);
       renderResults(scores);
-      setStatus("Done. Not a diagnosis \u2014 educational demo only.");
+      setStatus("Done. Educational demo only \u2014 not a diagnosis.");
     } catch (err) {
       console.error(err);
       setStatus("Something went wrong running the model \u2014 check the console.");
     }
-    scanLine.classList.remove("active");
   };
   img.src = url;
 }
 
+// ---- Preprocessing + inference ----
 async function runInference(imgEl) {
   const canvas = document.createElement("canvas");
   canvas.width = IMG_SIZE;
@@ -109,6 +107,7 @@ async function runInference(imgEl) {
   ctx.drawImage(imgEl, 0, 0, IMG_SIZE, IMG_SIZE);
   const { data } = ctx.getImageData(0, 0, IMG_SIZE, IMG_SIZE);
 
+  // HWC uint8 RGBA -> CHW float32, normalized like torchvision's ToTensor + Normalize
   const chw = new Float32Array(3 * IMG_SIZE * IMG_SIZE);
   const plane = IMG_SIZE * IMG_SIZE;
   for (let i = 0; i < plane; i++) {
@@ -140,22 +139,22 @@ function renderResults(scores) {
     .map((p, i) => ({ label: CLASSES[i], p }))
     .sort((a, b) => b.p - a.p);
 
-  topClassEl.textContent = ranked[0].label;
-  barsEl.innerHTML = "";
+  resultListEl.innerHTML = "";
 
-  ranked.slice(0, 3).forEach(({ label, p }) => {
+  ranked.slice(0, 3).forEach(({ label, p }, idx) => {
     const pct = (p * 100).toFixed(1);
     const row = document.createElement("div");
-    row.className = "bar-row";
+    row.className = "result-row" + (idx === 0 ? " top" : "");
     row.innerHTML = `
-      <div class="bar-label"><span>${label}</span><span>${pct}%</span></div>
-      <div class="bar-track"><div class="bar-fill"></div></div>
+      <span>${label}</span>
+      <span class="result-bar"><span class="result-bar-fill"></span></span>
+      <span class="result-pct">${pct}%</span>
     `;
-    barsEl.appendChild(row);
+    resultListEl.appendChild(row);
     requestAnimationFrame(() => {
-      row.querySelector(".bar-fill").style.width = pct + "%";
+      row.querySelector(".result-bar-fill").style.width = pct + "%";
     });
   });
 
-  readout.hidden = false;
+  resultsEl.hidden = false;
 }
