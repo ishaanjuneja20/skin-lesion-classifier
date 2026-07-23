@@ -6,27 +6,34 @@
 <title>Skin Lesion Classifier</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <main>
-    <h1>Skin Lesion Classifier</h1>
+    <div class="head">
+      <h1>Skin Lesion Classifier</h1>
+      <span class="badge" id="badge">
+        <span class="dot" id="badgeDot"></span>
+        <span id="badgeText">Loading model&hellip;</span>
+      </span>
+    </div>
 
     <div class="upload-box" id="uploadBox" tabindex="0" role="button" aria-label="Upload an image">
       <img id="preview" alt="" />
       <div class="upload-placeholder" id="uploadPlaceholder">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
           <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
           <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
         </svg>
-        <span>Click or drop an image here</span>
+        <span>Click or drop an image</span>
       </div>
+      <div class="scan" id="scan"></div>
     </div>
     <input type="file" id="fileInput" accept="image/*" hidden />
 
-    <p class="status" id="statusEl">Loading model&hellip;</p>
+    <p class="filename" id="filenameEl"></p>
 
     <div class="results" id="results" hidden>
       <h2>Prediction</h2>
