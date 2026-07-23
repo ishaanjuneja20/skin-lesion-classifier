@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Skin Lesion Classifier (Student Project)</title>
+<title>Skin Lesion Classifier</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,12 +13,14 @@
 
   <main>
     <h1>Skin Lesion Classifier</h1>
-    <p class="subtitle">Upload a skin lesion photo to see the model's prediction. Student project &mdash;
-    educational demo only, not a diagnostic tool.</p>
 
     <div class="upload-box" id="uploadBox" tabindex="0" role="button" aria-label="Upload an image">
       <img id="preview" alt="" />
       <div class="upload-placeholder" id="uploadPlaceholder">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
+          <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+        </svg>
         <span>Click or drop an image here</span>
       </div>
     </div>
@@ -32,13 +34,8 @@
       <button class="btn" id="resetBtn">Try another image</button>
     </div>
 
-    <hr>
-
-    <p class="disclaimer">
-      <strong>Not a diagnostic tool.</strong> This model has not been clinically validated.
-      If you're concerned about a skin lesion, please see a dermatologist.
-    </p>
-    <p class="footer-note">College project by Ishaan Juneja (202501100400164), B.Tech CSE-AIML, KIET University.</p>
+    <p class="disclaimer">Not a diagnostic tool &mdash; consult a dermatologist for any real concern.</p>
+    <p class="footer-note">Social Internship project by Ishaan Juneja (202501100400164), B.Tech CSE-AIML, KIET University.</p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
