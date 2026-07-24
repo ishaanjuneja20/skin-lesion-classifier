@@ -6,44 +6,128 @@
 <title>Skin Lesion Classifier</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <div class="bg-grid"></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span>Skin Lesion Classifier</span>
+    </div>
+    <span class="badge" id="badge">
+      <span class="dot" id="badgeDot"></span>
+      <span id="badgeText">Loading model&hellip;</span>
+    </span>
+  </header>
+
   <main>
-    <div class="head">
-      <h1>Skin Lesion Classifier</h1>
-      <span class="badge" id="badge">
-        <span class="dot" id="badgeDot"></span>
-        <span id="badgeText">Loading model&hellip;</span>
-      </span>
-    </div>
+    <section class="hero">
+      <h1>Read the sample.</h1>
+      <p class="sub">Upload a skin lesion photo. An EfficientNet&#8209;B0 model trained on HAM10000, a public
+      health dataset, scores it against seven diagnostic categories &mdash; entirely in your browser, nothing
+      sent anywhere.</p>
+    </section>
 
-    <div class="upload-box" id="uploadBox" tabindex="0" role="button" aria-label="Upload an image">
-      <img id="preview" alt="" />
-      <div class="upload-placeholder" id="uploadPlaceholder">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
-          <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
-        </svg>
-        <span>Click or drop an image</span>
+    <section class="panel">
+
+      <!-- Light table / upload -->
+      <div class="light-table" id="uploadBox" tabindex="0" role="button" aria-label="Upload an image">
+        <span class="corner c-tl"></span>
+        <span class="corner c-tr"></span>
+        <span class="corner c-bl"></span>
+        <span class="corner c-br"></span>
+
+        <img id="preview" alt="" />
+
+        <div class="empty-state" id="uploadPlaceholder">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+          </svg>
+          <span>Click or drop an image</span>
+        </div>
+
+        <div class="scan" id="scan"></div>
+        <p class="filename" id="filenameEl"></p>
       </div>
-      <div class="scan" id="scan"></div>
-    </div>
-    <input type="file" id="fileInput" accept="image/*" hidden />
+      <input type="file" id="fileInput" accept="image/*" hidden />
 
-    <p class="filename" id="filenameEl"></p>
+      <!-- Readout -->
+      <div class="readout">
+        <div class="readout-head">
+          <span>Diagnostic readout</span>
+          <span class="readout-sub">top 3 of 7 classes</span>
+        </div>
 
-    <div class="results" id="results" hidden>
-      <h2>Prediction</h2>
-      <div id="resultList"></div>
-      <button class="btn" id="resetBtn">Try another image</button>
-    </div>
+        <div class="readout-empty" id="readoutEmpty">
+          <div class="gauge-placeholder">
+            <svg viewBox="0 0 120 120" width="96" height="96">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#262b2e" stroke-width="8"/>
+            </svg>
+          </div>
+          <p>Awaiting a sample. Results appear here as a ranked readout, with the top match shown as a
+          confidence gauge.</p>
+        </div>
 
-    <p class="disclaimer">Not a diagnostic tool &mdash; consult a dermatologist for any real concern.</p>
-    <p class="footer-note">Social Internship project by Ishaan Juneja (202501100400164), B.Tech CSE-AIML, KIET University.</p>
+        <div class="readout-body" id="readoutBody" hidden>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 120" width="120" height="120" class="gauge">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#262b2e" stroke-width="8"/>
+              <circle id="gaugeFill" cx="60" cy="60" r="52" fill="none" stroke="#c1553f" stroke-width="8"
+                stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-pct" id="gaugePct">0%</span>
+            </div>
+          </div>
+          <div class="top-label" id="topLabel">&mdash;</div>
+
+          <div class="rows" id="rows"></div>
+
+          <button class="reset" id="resetBtn">Clear &amp; try another</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="pipeline">
+      <div class="step">
+        <span class="step-num">01</span>
+        <span class="step-tag">Prepare</span>
+        <p>Resized to 224&times;224 and normalised to match training conditions, on your device.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <span class="step-tag">Score</span>
+        <p>EfficientNet&#8209;B0, exported to ONNX and run with onnxruntime-web, scores all seven classes.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <span class="step-tag">Report</span>
+        <p>The three most likely categories are ranked with confidence &mdash; a discussion prompt, not a
+        diagnosis.</p>
+      </div>
+    </section>
+
+    <section class="about">
+      <h2>About this project</h2>
+      <p>Trained as a college project on HAM10000, a public health dataset of dermatoscopic skin lesion photos
+      compiled from patients screened at multiple institutions and released for research. Seven categories:
+      melanoma, melanocytic nevi, basal cell carcinoma, actinic keratoses, benign keratosis-like lesions,
+      dermatofibroma, and vascular lesions. Full training code, evaluation, and the written report are in the
+      repository this page is served from.</p>
+    </section>
   </main>
+
+  <footer>
+    <p class="disclaimer">Not a diagnostic tool &mdash; consult a dermatologist for any real concern.</p>
+    <p class="credit">Social Internship project by Ishaan Juneja &middot; 202501100400164 &middot; B.Tech CSE-AIML &middot; KIET University</p>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
   <script src="app.js"></script>
