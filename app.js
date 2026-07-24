@@ -12,24 +12,29 @@ const MEAN = [0.485, 0.456, 0.406];
 const STD  = [0.229, 0.224, 0.225];
 const IMG_SIZE = 224;
 const MODEL_URL = "model/model.onnx";
+const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 52; // r=52 in the SVG
 
 const uploadBox = document.getElementById("uploadBox");
 const fileInput = document.getElementById("fileInput");
 const preview = document.getElementById("preview");
 const uploadPlaceholder = document.getElementById("uploadPlaceholder");
 const scanEl = document.getElementById("scan");
+const filenameEl = document.getElementById("filenameEl");
 const badgeDot = document.getElementById("badgeDot");
 const badgeText = document.getElementById("badgeText");
-const filenameEl = document.getElementById("filenameEl");
-const resultsEl = document.getElementById("results");
-const resultListEl = document.getElementById("resultList");
+
+const readoutEmpty = document.getElementById("readoutEmpty");
+const readoutBody = document.getElementById("readoutBody");
+const gaugeFill = document.getElementById("gaugeFill");
+const gaugePct = document.getElementById("gaugePct");
+const topLabel = document.getElementById("topLabel");
+const rowsEl = document.getElementById("rows");
 const resetBtn = document.getElementById("resetBtn");
 
 let session = null;
 let modelReady = false;
 
 function setBadge(text, state) {
-  // state: 'busy' | 'ready' | 'error'
   badgeText.textContent = text;
   badgeDot.className = "dot" + (state ? " " + state : "");
 }
@@ -71,12 +76,14 @@ fileInput.addEventListener("change", (e) => {
 });
 
 resetBtn.addEventListener("click", () => {
-  resultsEl.hidden = true;
+  readoutBody.hidden = true;
+  readoutEmpty.style.display = "flex";
   preview.style.display = "none";
   uploadPlaceholder.style.display = "flex";
+  filenameEl.classList.remove("show");
   fileInput.value = "";
-  filenameEl.textContent = "";
   setBadge("Ready", "ready");
+  gaugeFill.style.strokeDashoffset = GAUGE_CIRCUMFERENCE;
 });
 
 function handleFile(file) {
@@ -91,7 +98,9 @@ function handleFile(file) {
     preview.style.display = "block";
     uploadPlaceholder.style.display = "none";
     filenameEl.textContent = file.name;
-    resultsEl.hidden = true;
+    filenameEl.classList.add("show");
+    readoutBody.hidden = true;
+    readoutEmpty.style.display = "flex";
     scanEl.classList.add("active");
     setBadge("Analyzing\u2026", "busy");
     try {
@@ -148,22 +157,37 @@ function renderResults(scores) {
     .map((p, i) => ({ label: CLASSES[i], p }))
     .sort((a, b) => b.p - a.p);
 
-  resultListEl.innerHTML = "";
+  const top = ranked[0];
+  const topPct = (top.p * 100).toFixed(1);
 
-  ranked.slice(0, 3).forEach(({ label, p }, idx) => {
-    const pct = (p * 100).toFixed(1);
-    const row = document.createElement("div");
-    row.className = "result-row" + (idx === 0 ? " top" : "");
-    row.innerHTML = `
-      <span>${label}</span>
-      <span class="result-bar"><span class="result-bar-fill"></span></span>
-      <span class="result-pct">${pct}%</span>
-    `;
-    resultListEl.appendChild(row);
+  topLabel.textContent = top.label;
+  gaugePct.textContent = topPct + "%";
+
+  // Animate the gauge ring
+  const offset = GAUGE_CIRCUMFERENCE * (1 - top.p);
+  gaugeFill.style.strokeDashoffset = GAUGE_CIRCUMFERENCE; // reset
+  requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      row.querySelector(".result-bar-fill").style.width = pct + "%";
+      gaugeFill.style.strokeDashoffset = offset;
     });
   });
 
-  resultsEl.hidden = false;
+  rowsEl.innerHTML = "";
+  ranked.slice(0, 3).forEach(({ label, p }) => {
+    const pct = (p * 100).toFixed(1);
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `
+      <span class="row-label">${label}</span>
+      <span class="row-pct">${pct}%</span>
+      <span class="row-track"><span class="row-fill"></span></span>
+    `;
+    rowsEl.appendChild(row);
+    requestAnimationFrame(() => {
+      row.querySelector(".row-fill").style.width = pct + "%";
+    });
+  });
+
+  readoutEmpty.style.display = "none";
+  readoutBody.hidden = false;
 }
